@@ -148,7 +148,7 @@ public class FormsProvider implements IProvider
         _strCustomerId = getFormResponseStringValue( formQuestionresponseList, mapping.getCustomerId( ), formResponse );
         _strCustomerPhoneNumber = getFormResponseStringValue( formQuestionresponseList, mapping.getMobilePhoneNumber( ), formResponse );
         _strDemandReference =  getFormResponseStringValue(formQuestionresponseList, mapping.getDemandReference( ), formResponse );
-        _strDemandTypeId = String.valueOf( mapping.getDemandeTypeId( ) );
+        _strDemandTypeId = mapping.getDemandeTypeId( );
         _strProvideDemandeId= String.valueOf( formResponse.getId( ) );
         _request = request;
     }
