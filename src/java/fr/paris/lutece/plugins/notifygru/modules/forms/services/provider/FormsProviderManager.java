@@ -107,12 +107,12 @@ public class FormsProviderManager implements IProviderManagerWithMapping
             if ( ( nIdWorkflow == form.getIdWorkflow( ) ) )
             {
                 ProviderDescription providerDescription = new ProviderDescription( String.valueOf( form.getId( ) ),
-                        I18nService.getLocalizedString( Constants.TITLE_I18NKEY, I18nService.getDefaultLocale( ) ) + form.getTitle( ) );
+                        getTitlePrefix( ) + form.getTitle( ) );
                 collectionProviderDescriptions.add( providerDescription );
             }
         }
         collectionProviderDescriptions.add( new ProviderDescription( Constants.ALL_FORMS + nIdWorkflow ,
-                I18nService.getLocalizedString( Constants.TITLE_I18NKEY, I18nService.getDefaultLocale( ) ) + Constants.DESCRIPTION_ALLFORMS_SUFFIX ) );
+                getTitlePrefix( ) + Constants.DESCRIPTION_ALLFORMS_SUFFIX ) );
         
         return collectionProviderDescriptions;
     }
@@ -131,7 +131,7 @@ public class FormsProviderManager implements IProviderManagerWithMapping
     		
     		int nIdWorkflow= Integer.parseInt( strProviderId.substring(1));
     		   providerDescription = new ProviderDescription( strProviderId,
-                      I18nService.getLocalizedString( Constants.TITLE_I18NKEY, I18nService.getDefaultLocale( ) ) + Constants.DESCRIPTION_ALLFORMS_SUFFIX );
+                      getTitlePrefix( ) + Constants.DESCRIPTION_ALLFORMS_SUFFIX );
     		 collectionNotifyMarkers.addAll(getProviderMarkerDescriptions( FormHome.getFormList( ).stream().filter(form -> form.getIdWorkflow() == nIdWorkflow).collect(Collectors.toList()) ));
     		
     	}else {
@@ -145,7 +145,7 @@ public class FormsProviderManager implements IProviderManagerWithMapping
     		}
 
              providerDescription = new ProviderDescription( String.valueOf( form.getId( ) ),
-                    I18nService.getLocalizedString( Constants.TITLE_I18NKEY, I18nService.getDefaultLocale( ) ) + form.getTitle( ) );
+                    getTitlePrefix( ) + form.getTitle( ) );
 
              collectionNotifyMarkers= GenericFormsProvider.getProviderMarkerDescriptions( form );
         
@@ -193,7 +193,7 @@ public class FormsProviderManager implements IProviderManagerWithMapping
         for ( Form form : listForms )
         {
             ProviderDescription providerDescription = new ProviderDescription( String.valueOf( form.getId( ) ),
-                    I18nService.getLocalizedString( Constants.TITLE_I18NKEY, I18nService.getDefaultLocale( ) ) + form.getTitle( ) );
+                    getTitlePrefix( ) + form.getTitle( ) );
             collectionProviderDescriptions.add( providerDescription );
         }
 
@@ -254,8 +254,18 @@ public class FormsProviderManager implements IProviderManagerWithMapping
     }
 
     /**
+     * Gets the prefix of the description of a provider, followed by the title of the form
+     *
+     * @return the localized prefix and its separator
+     */
+    private static String getTitlePrefix( )
+    {
+        return I18nService.getLocalizedString( Constants.TITLE_I18NKEY, I18nService.getDefaultLocale( ) ) + Constants.TITLE_SEPARATOR;
+    }
+
+    /**
      * {@inheritDoc}
-     * 
+     *
      */
     public String getId( )
     {

@@ -50,17 +50,18 @@ public class Constants {
     public static final String MARK_URL_ADMIN_RESPONSE = "url_admin_forms_response_detail";
 	
     // Messages
-    public static final String TITLE_I18NKEY = "module.notifygru.forms.module.providerdirectory";
+    public static final String TITLE_I18NKEY = "module.notifygru.forms.module.providerforms";
+    public static final String TITLE_SEPARATOR = " : ";
     public static final String DESCRIPTION_ALLFORMS_SUFFIX = "All Forms";
     public static final String MESSAGE_DESCRIPTION = "forms.marker.provider.url.admin.detail.reponse.description";
 
     public static final String MARK_CREATION_DATE = "creation_date";
     public static final String MESSAGE_CREATION_DATE = "forms.marker.provider.url.detail.reponse.creation_date";
     public static final String MARK_CREATION_TIME = "creation_time";
-    public static final String MESSAGE_CREATION_TIME = "forms.marker.provider.url.detail.reponse.creation_time";
+    public static final String MESSAGE_CREATION_TIME = "module.notifygru.forms.marker.provider.url.detail.reponse.creation_time";
 
     public static final String MARK_UPDATE_TIME = "update_time";
-    public static final String MESSAGE_UPDATE_TIME = "forms.marker.provider.url.detail.reponse.update_time";
+    public static final String MESSAGE_UPDATE_TIME = "module.notifygru.forms.marker.provider.url.detail.reponse.update_time";
     public static final String MARK_UPDATE_DATE = "update_date";
     public static final String MESSAGE_UPDATE_DATE = "forms.marker.provider.url.detail.reponse.update_date";
 	private Constants() {}
