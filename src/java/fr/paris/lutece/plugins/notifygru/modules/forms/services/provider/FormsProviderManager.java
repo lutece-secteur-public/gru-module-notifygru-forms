@@ -40,7 +40,8 @@ import fr.paris.lutece.plugins.forms.business.FormResponseHome;
 import fr.paris.lutece.plugins.modulenotifygrumappingmanager.business.NotifygruMappingManagerHome;
 import fr.paris.lutece.plugins.workflow.service.provider.ProviderManagerUtil;
 import fr.paris.lutece.portal.service.util.AppException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.plugins.forms.business.Question;
 import fr.paris.lutece.plugins.forms.business.QuestionHome;
 import fr.paris.lutece.plugins.forms.service.provider.GenericFormsProvider;
@@ -78,6 +79,7 @@ import fr.paris.lutece.util.ReferenceList;
 @Named( FormsProviderManager.ID )
 public class FormsProviderManager implements IProviderManagerWithMapping
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 	public static final String ID = "notifygru-forms.ProviderService";
     @Inject
     private IActionService _actionService;
@@ -168,7 +170,7 @@ public class FormsProviderManager implements IProviderManagerWithMapping
         FormResponse formResponse = FormResponseHome.findByPrimaryKey( resourceHistory.getIdResource( ) );
         if ( formResponse == null )
         {
-            AppLogService.getLogger( ).warn( "NotifyGru forms provider: the form response " + resourceHistory.getIdResource( ) + " no longer exists, no notification is sent" );
+            LOGGER.warn( "NotifyGru forms provider: the form response " + resourceHistory.getIdResource( ) + " no longer exists, no notification is sent" );
             return null;
         }
         String strCompleteProviderId = ProviderManagerUtil.buildCompleteProviderId( getId( ), String.valueOf( formResponse.getFormId( ) ) );

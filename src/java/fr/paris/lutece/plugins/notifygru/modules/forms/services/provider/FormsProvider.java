@@ -75,7 +75,8 @@ import fr.paris.lutece.plugins.workflowcore.service.provider.InfoMarker;
 import fr.paris.lutece.portal.service.file.FileService;
 import fr.paris.lutece.portal.service.file.IFileStoreServiceProvider;
 import fr.paris.lutece.portal.service.util.AppException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import fr.paris.lutece.util.file.FileUtil;
@@ -87,6 +88,7 @@ import fr.paris.lutece.util.url.UrlItem;
  */
 public class FormsProvider implements IProvider
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     // FIELDS
     private final String _strCustomerEmail;
@@ -406,7 +408,7 @@ public class FormsProvider implements IProvider
                             responses.get(i).setFile( file );
                         }
                         catch (FileServiceException e) {
-                            AppLogService.error("Error getting file from file store service provider", e);
+                            LOGGER.error("Error getting file from file store service provider", e);
                         }
                         value += fileToHtml( file.getTitle( ), _strBaseUrl + file.getUrl( ) );
                     }
@@ -486,7 +488,7 @@ public class FormsProvider implements IProvider
         {
             notifyMarker.setValue( notifyMarker.getValue( ) + "<br>" + value );
         }
-        AppLogService.debug( "Adding infomarker {} = {}", notifyMarker.getMarker( ),  notifyMarker.getValue( ) );
+        LOGGER.debug( "Value added to the infomarker {}", notifyMarker.getMarker( ) );
     }
 
 
