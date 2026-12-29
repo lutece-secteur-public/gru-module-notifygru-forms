@@ -178,7 +178,7 @@ public class FormsProviderManager implements IProviderManagerWithMapping
         {
             // configuration error: the workflow action fails and is rolled back, the response keeps its state
             throw new AppException( "No mapping found for the form " + formResponse.getFormId( )
-                    + ". Please check the configuration of the module-forms-mappingmanager (form response " + formResponse.getId( ) + ")." );
+                    + ". Please check the configuration of the module-forms-mappingmanager (form response " + formResponse.getId( ) + ").", null, false );
         }
         return new FormsProvider( getId( ), strProviderId, resourceHistory, request );
     }

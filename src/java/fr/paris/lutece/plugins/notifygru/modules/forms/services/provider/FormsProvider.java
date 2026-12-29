@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.notifygru.modules.forms.services.provider;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -89,6 +90,7 @@ import fr.paris.lutece.util.url.UrlItem;
 public class FormsProvider implements IProvider
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog FILE_ERRORS = new RepeatedErrorLog( LOGGER );
 
     // FIELDS
     private final String _strCustomerEmail;
@@ -399,18 +401,26 @@ public class FormsProvider implements IProvider
                     file = FileHome.findByPrimaryKey( responses.get(i).getFile().getIdFile( ) );
                     if ( file != null)
                     {
+                        String strOrigin = file.getOrigin( );
+                        String strFileKey = file.getFileKey( );
+                        String strMessage = "The file " + strFileKey + " of the store '" + strOrigin + "' cannot be read: the notification of the form response "
+                                + formQuestionResponse.getIdFormResponse( ) + " has no link to it";
                         try {
-                            IFileStoreServiceProvider fss = CDI.current( ).select( FileService.class ).get( ).getFileStoreServiceProvider( file.getOrigin() );
-                            file = fss.getFile(file.getFileKey() );
-
-                            file.setUrl(fss.getFileDownloadUrlFO( file.getFileKey()));
-
-                            responses.get(i).setFile( file );
+                            IFileStoreServiceProvider fss = CDI.current( ).select( FileService.class ).get( ).getFileStoreServiceProvider( strOrigin );
+                            File storedFile = fss.getFile( strFileKey );
+                            if ( storedFile == null )
+                            {
+                                FILE_ERRORS.warnWithoutException( "missing." + strOrigin, strMessage );
+                                continue;
+                            }
+                            storedFile.setUrl( fss.getFileDownloadUrlFO( storedFile.getFileKey( ) ) );
+                            responses.get(i).setFile( storedFile );
+                            value += fileToHtml( storedFile.getTitle( ), _strBaseUrl + storedFile.getUrl( ) );
+                            FILE_ERRORS.end( "store." + strOrigin );
                         }
                         catch (FileServiceException e) {
-                            LOGGER.error("Error getting file from file store service provider", e);
+                            FILE_ERRORS.errorWithoutMessages( "store." + strOrigin, strMessage, e );
                         }
-                        value += fileToHtml( file.getTitle( ), _strBaseUrl + file.getUrl( ) );
                     }
                 }
             }
@@ -511,6 +521,7 @@ public class FormsProvider implements IProvider
         {
             return responseList.get( 0 ).getToStringValueResponse( );
         }
+        LOGGER.debug( "Form response {}: no answer for the mapped question {}", formResponse.getId( ), nIdResponse );
         return StringUtils.EMPTY;
     }
 
