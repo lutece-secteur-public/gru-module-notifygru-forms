@@ -86,4 +86,22 @@ public class FormsProviderUrlTest extends LuteceTestCase
         String strUrl = FormsProvider.getAdminResponseUrl( request( "admin.example.test", "/jsp/admin/workflow.jsp" ), 12 );
         assertTrue( strUrl.startsWith( "http://admin.example.test" ), strUrl );
     }
+
+    /**
+     * The download link of a file has the url of the front office, once
+     */
+    @Test
+    public void testFileUrl( )
+    {
+        String strFront = FRONT_URL + "/";
+        String strFile = "jsp/site/plugins/file/download?data=x";
+
+        assertEquals( strFront + strFile, FormsProvider.toFrontOfficeUrl( ADMIN_URL + "/" + strFile, ADMIN_URL + "/", strFront ), "action of the back office" );
+        assertEquals( strFront + strFile, FormsProvider.toFrontOfficeUrl( strFront + strFile, strFront, strFront ), "one host" );
+        assertEquals( strFront + strFile, FormsProvider.toFrontOfficeUrl( strFile, "", strFront ), "without request" );
+        assertEquals( strFront + strFile, FormsProvider.toFrontOfficeUrl( "/" + strFile, ADMIN_URL + "/", strFront ) );
+        assertEquals( "https://files.example.test/x", FormsProvider.toFrontOfficeUrl( "https://files.example.test/x", ADMIN_URL + "/", strFront ),
+                "url of another server" );
+        assertEquals( "", FormsProvider.toFrontOfficeUrl( null, "", strFront ) );
+    }
 }

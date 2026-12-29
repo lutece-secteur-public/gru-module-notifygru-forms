@@ -101,7 +101,6 @@ public class FormsProvider implements IProvider
     private final String _strDemandTypeId;
     private final String _strProviderId;
     private final String _strProvideDemandeId;
-    private final String _strBaseUrl;
     private final int _nIdFormResponse;
     private final HttpServletRequest _request;
 
@@ -139,7 +138,6 @@ public class FormsProvider implements IProvider
         // Get the form response from the resourceHistory
         FormResponse formResponse = FormResponseHome.findByPrimaryKey( resourceHistory.getIdResource( ) );
         _nIdFormResponse= formResponse.getId( );
-        _strBaseUrl= AppPathService.getBaseUrl( request );
 
         _strProviderId= strProviderId;
         // Load the mapping manager
@@ -377,6 +375,48 @@ public class FormsProvider implements IProvider
     }
 
     /**
+     * Gives the download url of a file, for the user who receives the notification
+     *
+     * @param strUrl
+     *            the url given by the file store
+     * @return the url in the front office
+     */
+    private String getFrontOfficeFileUrl( String strUrl )
+    {
+        // the file store of the core writes the url of the current request, which is the one of the back office for an action of the back office
+        return toFrontOfficeUrl( strUrl, AppPathService.getBaseUrl( null ), AppPathService.getProdUrl( _request ) );
+    }
+
+    /**
+     * Gives an url of the site with the url of the front office
+     *
+     * @param strUrl
+     *            the url: complete, or relative to the site
+     * @param strCurrentBaseUrl
+     *            the url of the site the complete urls start with, empty without request
+     * @param strFrontBaseUrl
+     *            the url of the front office, ending with a slash
+     * @return the url in the front office; an url of another server, for example the one of an external file store, is kept as it is
+     */
+    static String toFrontOfficeUrl( String strUrl, String strCurrentBaseUrl, String strFrontBaseUrl )
+    {
+        if ( StringUtils.isBlank( strUrl ) )
+        {
+            return StringUtils.EMPTY;
+        }
+        if ( StringUtils.isNotEmpty( strCurrentBaseUrl ) && strUrl.startsWith( strCurrentBaseUrl ) )
+        {
+            return strFrontBaseUrl + strUrl.substring( strCurrentBaseUrl.length( ) );
+        }
+        if ( strUrl.matches( "(?i)https?://.*" ) )
+        {
+            return strUrl;
+        }
+
+        return strFrontBaseUrl + ( strUrl.startsWith( "/" ) ? strUrl.substring( 1 ) : strUrl );
+    }
+
+    /**
      * Get the value of a formQuestionResponse, as HTML: the responses of the user are escaped, a rich text response
      * (text area with a rich text editor) is kept as the HTML entered, to be sanitized by the notification that renders
      * it.
@@ -404,7 +444,7 @@ public class FormsProvider implements IProvider
                     additionnalData.put( FileService.PARAMETER_RESOURCE_TYPE, Form.RESOURCE_TYPE );
                     additionnalData.put( FileService.PARAMETER_PROVIDER, fileStoreprovider.getName( ) );
 
-                    value = StringEscapeUtils.escapeHtml4( fileStoreprovider.getFileDownloadUrlFO( fieldFile.getValue( ), additionnalData ) );
+                    value = StringEscapeUtils.escapeHtml4( getFrontOfficeFileUrl( fileStoreprovider.getFileDownloadUrlFO( fieldFile.getValue( ), additionnalData ) ) );
                 }
             }
         } else if (entryTypeService instanceof EntryTypeFile) {
@@ -431,7 +471,7 @@ public class FormsProvider implements IProvider
                             }
                             storedFile.setUrl( fss.getFileDownloadUrlFO( storedFile.getFileKey( ) ) );
                             responses.get(i).setFile( storedFile );
-                            value += fileToHtml( storedFile.getTitle( ), _strBaseUrl + storedFile.getUrl( ) );
+                            value += fileToHtml( storedFile.getTitle( ), getFrontOfficeFileUrl( storedFile.getUrl( ) ) );
                             FILE_ERRORS.end( "store." + strOrigin );
                         }
                         catch (FileServiceException e) {
