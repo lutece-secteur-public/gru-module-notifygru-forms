@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.notifygru.modules.forms.services.provider;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import fr.paris.lutece.plugins.forms.business.Form;
 import fr.paris.lutece.plugins.forms.business.FormHome;
 import fr.paris.lutece.plugins.forms.business.FormResponse;
@@ -80,6 +81,7 @@ import fr.paris.lutece.util.ReferenceList;
 public class FormsProviderManager implements IProviderManagerWithMapping
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog MAPPING_ERRORS = new RepeatedErrorLog( LOGGER );
 	public static final String ID = "notifygru-forms.ProviderService";
     @Inject
     private IActionService _actionService;
@@ -177,8 +179,11 @@ public class FormsProviderManager implements IProviderManagerWithMapping
         if ( NotifygruMappingManagerHome.findByPrimaryKey( strCompleteProviderId ) == null )
         {
             // configuration error: the workflow action fails and is rolled back, the response keeps its state
-            throw new AppException( "No mapping found for the form " + formResponse.getFormId( )
-                    + ". Please check the configuration of the module-forms-mappingmanager (form response " + formResponse.getId( ) + ").", null, false );
+            // the core writes the failed action without the messages: the cause is written here, once for the form
+            String strError = "No mapping found for the form " + formResponse.getFormId( )
+                    + ". Please check the configuration of the module-forms-mappingmanager";
+            MAPPING_ERRORS.errorWithoutException( "form." + formResponse.getFormId( ), strError );
+            throw new AppException( strError + " (form response " + formResponse.getId( ) + ").", null, false );
         }
         return new FormsProvider( getId( ), strProviderId, resourceHistory, request );
     }
