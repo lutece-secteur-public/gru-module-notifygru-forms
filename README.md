@@ -24,6 +24,7 @@ Then, add the notification task in the Workflow associated to the forms. Configu
 * In the first step of the configuration, choose your form and save.
 * In the second step of the configuration, you can add the form entries in the notifications by using the markers. The table in the right side of the page tells you which markers you can use.
 
+The link to the response in the back office uses `lutece.admin.prod.url` , the links to the front office use `lutece.prod.url` , whatever the side the action is done on. Set both properties on a site whose back office and front office have different URLs.
 
 
 [Maven documentation and reports](https://dev.lutece.paris.fr/plugins/module-notifygru-forms/)

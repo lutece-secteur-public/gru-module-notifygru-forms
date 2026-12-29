@@ -42,6 +42,11 @@
                 HTML. The notification task renders these markers as sanitized HTML in an HTML message and as plain text in a
                 SMS, a subject or a status text.
                 </p>
+                <p>
+                The link to the response in the back office uses <code>lutece.admin.prod.url</code>, the links to the front office use
+                <code>lutece.prod.url</code>, whatever the side the action is done on. Set both properties on a site whose back office
+                and front office have different URLs.
+                </p>
             </subsection>
         </section>
     </body>

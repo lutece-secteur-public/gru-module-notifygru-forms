@@ -320,10 +320,7 @@ public class FormsProvider implements IProvider
         }
 
         InfoMarker notifyMarkerUrl = new InfoMarker( Constants.MARK_URL_ADMIN_RESPONSE );
-        UrlItem url = new UrlItem( _strBaseUrl + MultiviewFormResponseDetailsJspBean.CONTROLLER_JSP_NAME_WITH_PATH );
-        url.addParameter( FormsConstants.PARAMETER_TARGET_VIEW, Constants.PARAMETER_VIEW_FORM_RESPONSE_DETAILS );
-        url.addParameter( Constants.PARAMETER_ID_FORM_RESPONSES, _nIdFormResponse );
-        notifyMarkerUrl.setValue( url.getUrl( ) );
+        notifyMarkerUrl.setValue( getAdminResponseUrl( _request, _nIdFormResponse ) );
         result.add( notifyMarkerUrl );
 
         InfoMarker notifyMarkerFOUrl = new InfoMarker( MARK_URL_FO_RESPONSE );
@@ -360,6 +357,25 @@ public class FormsProvider implements IProvider
 
         return result;
     }
+
+    /**
+     * Gives the url of a form response in the back office, even when the notification is sent by an action of the front office, which may have another url
+     *
+     * @param request
+     *            the request, null in a daemon
+     * @param nIdFormResponse
+     *            the id of the form response
+     * @return the url
+     */
+    static String getAdminResponseUrl( HttpServletRequest request, int nIdFormResponse )
+    {
+        UrlItem url = new UrlItem( AppPathService.getAdminProdUrl( request ) + MultiviewFormResponseDetailsJspBean.CONTROLLER_JSP_NAME_WITH_PATH );
+        url.addParameter( FormsConstants.PARAMETER_TARGET_VIEW, Constants.PARAMETER_VIEW_FORM_RESPONSE_DETAILS );
+        url.addParameter( Constants.PARAMETER_ID_FORM_RESPONSES, nIdFormResponse );
+
+        return url.getUrl( );
+    }
+
     /**
      * Get the value of a formQuestionResponse, as HTML: the responses of the user are escaped, a rich text response
      * (text area with a rich text editor) is kept as the HTML entered, to be sanitized by the notification that renders
